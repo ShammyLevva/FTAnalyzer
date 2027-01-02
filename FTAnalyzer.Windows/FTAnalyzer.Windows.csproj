@@ -344,8 +344,8 @@
 
   <ItemGroup>
     <PackageReference Include="AdvancedDataGridView" Version="5.7.0" />
-    <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
-    <PackageReference Include="log4net" Version="3.6.0" />
+    <PackageReference Include="HtmlAgilityPack" Version="1.13.2" />
+    <PackageReference Include="log4net" Version="3.7.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="10.0.16" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="Printing.DataGridViewPrint" Version="4.0.0" />
