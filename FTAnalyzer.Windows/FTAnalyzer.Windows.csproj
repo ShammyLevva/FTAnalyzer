@@ -411,9 +411,6 @@
     <Compile Update="Forms\LifeLine.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Update="Forms\LostCousinsReferral.cs">
-      <SubType>Form</SubType>
-    </Compile>
     <Compile Update="Forms\MainForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -601,5 +598,11 @@
   </ItemGroup>
 
   <Import Project="..\..\FTAnalyzer.Shared\FTAnalyzer.Shared\FTAnalyzer.Shared.projitems" Label="Shared" />
+
+  <!-- Optional: the Lost Cousins integration. Without this folder the app builds with no Lost Cousins tab. -->
+  <PropertyGroup>
+    <LostCousinsProjItems>..\..\FTAnalyzer.LostCousins\FTAnalyzer.LostCousins.projitems</LostCousinsProjItems>
+  </PropertyGroup>
+  <Import Project="$(LostCousinsProjItems)" Label="Shared" Condition="Exists('$(LostCousinsProjItems)')" />
 
 </Project>

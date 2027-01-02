@@ -11,7 +11,6 @@ namespace FTAnalyzer
     internal static partial class Program
     {
         public static readonly HttpClient Client = new();
-        public static readonly LostCousinsClient LCClient = new();
         public static readonly GoogleClient GoogleClient = new();
         public static readonly IrishCensusHelperClient IrishCensusClient = new();
 

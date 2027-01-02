@@ -147,43 +147,6 @@ namespace FTAnalyzer.Forms
             UpdateStatusCount();
         }
 
-        public void SetupLCDuplicates(Predicate<Individual> relationFilter)
-        {
-            static bool lcFacts(Individual i) => i.DuplicateLCFacts > 0;
-            Predicate<Individual> filter = FilterUtils.AndFilter(relationFilter, lcFacts);
-            List<Individual> individuals = [.. ft.AllIndividuals.Filter(filter)];
-            SetIndividuals(individuals, "Lost Cousins with Duplicate Facts");
-        }
-
-        public void SetupLCnoCensus(Predicate<Individual> relationFilter)
-        {
-            List<Individual> listtoCheck = [.. ft.AllIndividuals.Filter(relationFilter)];
-            List<Individual> individuals = [];
-            Predicate<Individual> lcFacts = new(i => i.HasLostCousinsFactWithNoCensusFact);
-            IEnumerable<Individual> censusMissing = listtoCheck.Filter(lcFacts);
-            individuals.AddRange(censusMissing);
-            individuals = [.. individuals.Distinct()];
-            SetIndividuals(individuals, "Lost Cousins facts with no corresponding census entry");
-        }
-
-        public void SetupLCNoCountry(Predicate<Individual> relationFilter)
-        {
-            bool lcFacts(Individual x) => x.LostCousinsFacts > 0;
-            Predicate<Individual> filter = FilterUtils.AndFilter(relationFilter, lcFacts);
-            IEnumerable<Individual> listToCheck = [.. ft.AllIndividuals.Filter(filter)];
-
-            bool missing(Individual x) => !x.IsLostCousinsEntered(CensusDate.EWCENSUS1841, false)
-                                       && !x.IsLostCousinsEntered(CensusDate.EWCENSUS1881, false)
-                                       && !x.IsLostCousinsEntered(CensusDate.SCOTCENSUS1881, false)
-                                       && !x.IsLostCousinsEntered(CensusDate.CANADACENSUS1881, false)
-                                       && !x.IsLostCousinsEntered(CensusDate.EWCENSUS1911, false)
-                                       && !x.IsLostCousinsEntered(CensusDate.IRELANDCENSUS1911, false)
-                                       && !x.IsLostCousinsEntered(CensusDate.USCENSUS1880, false)
-                                       && !x.IsLostCousinsEntered(CensusDate.USCENSUS1940, false);
-            List<Individual> individuals = [.. listToCheck.Filter(missing)];
-            SetIndividuals(individuals, "Lost Cousins facts with no facts found to identify Country");
-        }
-
         public void SetupPossiblyMissingChildrenReport()
         {
             Text = "Families who might be missing a child between marriage date and first child born.";

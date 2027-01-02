@@ -29,7 +29,6 @@ namespace FTAnalyzer
         static readonly log4net.ILog log = log4net.LogManager.GetLogger(typeof(MainForm));
         const string APPNAME = "FTAnalyzer";
 
-        Cursor storedCursor = Cursors.Default;
         readonly FamilyTree ft = FamilyTree.Instance;
         bool stopProcessing;
         string filename = string.Empty;
@@ -39,17 +38,13 @@ namespace FTAnalyzer
         Font normalFont = SystemFonts.DefaultFont;
         bool loading;
         bool WWI;
-        // Tracks Lost Cousins login state for BtnCheckMyAncestors_Click - previously that check
-        // compared btnCheckMyAncestors.BackColor == Color.LightGreen, which broke once the
-        // hardcoded status colors below were swapped for theme-aware ones (BackColor no longer
-        // has a single fixed "logged in" value to compare against).
-        bool lcLoggedIn;
         VirtualReportFormHelper<IDisplayDuplicateIndividual>? rfhDuplicates;
 
         public MainForm()
         {
             loading = true;
             InitializeComponent();
+            AddLostCousinsTab();
             ApplyTheme();
             // InitializeComponent() (Designer.cs) sets each grid's colors to a plain snapshot of
             // whatever DataGridViewCellStyle values were live on the designer's own instances when
@@ -112,47 +107,7 @@ namespace FTAnalyzer
                 censusReportButton.ForeColor = Theme.ActiveColors.OnPrimary;
                 censusReportButton.FlatAppearance.BorderColor = Theme.ActiveColors.Primary;
             }
-            ApplyReferralsButtonColors();
-        }
-
-        // btnReferrals starts disabled and only flips to Enabled=true lazily (first click into
-        // either the "Select Individual" combo or, oddly, the unrelated Research Suggestions
-        // colour-family combo). WinForms hardcodes disabled FlatStyle button text to a system
-        // gray regardless of ForeColor - no amount of re-applying ForeColor after the fact
-        // changes that - so forcing the same dark Primary background used while enabled left
-        // that gray text almost unreadable. Driven off EnabledChanged (subscribed once in
-        // RegisterEventHandlers) rather than patched at each call site that flips Enabled, so it
-        // self-heals regardless of which path (or a future one) does the flipping.
-        void ApplyReferralsButtonColors()
-        {
-            btnReferrals.FlatStyle = FlatStyle.Flat;
-            btnReferrals.UseVisualStyleBackColor = false;
-            if (btnReferrals.Enabled)
-            {
-                btnReferrals.BackColor = Theme.ActiveColors.Primary;
-                btnReferrals.ForeColor = Theme.ActiveColors.OnPrimary;
-                btnReferrals.FlatAppearance.BorderColor = Theme.ActiveColors.Primary;
-            }
-            else
-            {
-                btnReferrals.BackColor = Theme.ActiveColors.PrimaryPale;
-                btnReferrals.FlatAppearance.BorderColor = Theme.ActiveColors.PrimaryPale;
-            }
-        }
-
-        // btnLCLogin/btnCheckMyAncestors used hardcoded Color.Red/Color.LightGreen as a
-        // login-status indicator - invisible against a dark theme, and (once "ready" is enabled
-        // and the button greyed out) the same disabled-text-on-solid-color contrast problem as
-        // ApplyReferralsButtonColors. "ready" maps to Primary rather than a separate "success"
-        // color because the web app's palette treats them as the same green (app.css
-        // --rz-success matches --color-primary in both themes).
-        static void ApplyLostCousinsStatusColors(Button button, bool ready)
-        {
-            button.FlatStyle = FlatStyle.Flat;
-            button.UseVisualStyleBackColor = false;
-            button.BackColor = ready ? Theme.ActiveColors.Primary : Theme.ActiveColors.Danger;
-            button.ForeColor = Theme.ActiveColors.OnPrimary;
-            button.FlatAppearance.BorderColor = button.BackColor;
+            ApplyLostCousinsTheme();
         }
 
         // Menu icons ported from the web app's Material Symbols set (see UI modernisation
@@ -383,7 +338,6 @@ namespace FTAnalyzer
             menuStrip1.Font = normalFont;
             rtbOutput.Font = normalFont;
             rtbToday.Font = normalFont;
-            rtbLostCousins.Font = normalFont;
             treeViewLocations.Font = normalFont;
             udAgeFilter.Left = labCensusExcludeOverAge.Right + 6;
             udAgeFilter.Top = labCensusExcludeOverAge.Top;
@@ -420,13 +374,7 @@ namespace FTAnalyzer
             wardeadRelation.Left = wardeadCountry.Right + groupBoxGap;
             SetStatusBar();
             CheckMaxWindowSizes(new Point(Left, Top));
-            // Lost Cousins tab: fix after PerformAutoScale. Link labels (originally Top|Right) drift left when
-            // Panel1.Width is narrower than their scaled position expects, overlapping relTypesLC.
-            // Anchor was changed to Top|Left in designer so this explicit position sticks.
-            int lcLinksLeft = relTypesLC.Right + 23;
-            LabLostCousinsWeb.Left = lcLinksLeft;
-            linkLabel2.Left = lcLinksLeft;
-            Referrals.Top = btnLCnoCensus.Bottom + 8;
+            LayoutLostCousinsTab();
             gbFilters.Top = relTypesResearchSuggest.Top;
             gbFilters.Height = relTypesResearchSuggest.Height;
             // Research Suggestions tab: this Left-chaining already existed, but only fired when the
@@ -481,7 +429,6 @@ namespace FTAnalyzer
             GeneralSettingsUI.AliasInNameChanged += new EventHandler(Options_AliasInNameChanged);
             FontSettingsUI.GlobalFontChanged += new EventHandler(Options_GlobalFontChanged);
             Theme.ActiveColors.Changed += new EventHandler(Options_GlobalThemeChanged);
-            btnReferrals.EnabledChanged += (_, _) => ApplyReferralsButtonColors();
         }
 
 
@@ -705,9 +652,7 @@ namespace FTAnalyzer
             tsHintsLabel.Text = string.Empty;
             tsStatusLabel.Text = string.Empty;
             statusStrip.Refresh();
-            rtbLCoutput.Clear();
-            rtbLCUpdateData.Clear();
-            rtbCheckAncestors.Clear();
+            ClearLostCousinsTab();
             rtbToday.Clear();
             pbSources.Value = 0;
             pbIndividuals.Value = 0;
@@ -717,8 +662,6 @@ namespace FTAnalyzer
 
             await SetupGridControls();
 
-            cmbReferrals.Items.Clear();
-            cmbReferrals.Text = string.Empty;
             ClearColourFamilyCombo();
             SetCloseProgress(83);
 
@@ -726,7 +669,6 @@ namespace FTAnalyzer
             Statistics.Instance.Clear();
             SetCloseProgress(90);
 
-            btnReferrals.Enabled = false;
             openToolStripMenuItem.Enabled = false;
             databaseToolStripMenuItem.Enabled = false;
             mnuRecent.Enabled = false;
@@ -752,14 +694,14 @@ namespace FTAnalyzer
         async Task SetupGridControls()
         {
             // set datasources for locations in reverse order to avoid null pointer cell formatting race condition
-            // each clear yields to keep UI responsive; progress advances 5→81% across the 19 grids
+            // each clear yields to keep UI responsive; progress advances 5→80% across the 18 grids
             (DataGridView grid, int pct)[] grids =
             [
                 (dgPlaces, 9), (dgAddresses, 13), (dgSubRegions, 17), (dgRegions, 21),
                 (dgCountries, 25), (dgIndividuals, 32), (dgFamilies, 39), (dgTreeTops, 43),
                 (dgWorldWars, 47), (dgLooseBirths, 51), (dgLooseDeaths, 55), (dgLooseInfo, 59),
                 (dgDataErrors, 63), (dgOccupations, 67), (dgSurnames, 74), (dgDuplicates, 77),
-                (dgSources, 79), (dgCustomFacts, 80), (dgCheckAncestors, 81),
+                (dgSources, 79), (dgCustomFacts, 80),
             ];
             foreach ((DataGridView dg, int pct) in grids)
             {
@@ -940,9 +882,6 @@ namespace FTAnalyzer
         }
 
         void RtbOutput_TextChanged(object sender, EventArgs e) => rtbOutput.ScrollToBottom();
-        void RtbLCoutput_TextChanged(object sender, EventArgs e) => rtbLCoutput.ScrollToBottom();
-        void RtbCheckAncestors_TextChanged(object sender, EventArgs e) => rtbCheckAncestors.ScrollToBottom();
-
         bool shutdown;
 
         async void MainForm_FormClosing(object sender, FormClosingEventArgs e)
@@ -1027,8 +966,6 @@ namespace FTAnalyzer
             HourGlass(this, false);
             Analytics.TrackAction(Analytics.MainFormAction, Analytics.WWIIReportEvent);
         }
-
-        void LinkLabel2_Click(object sender, EventArgs e) => SpecialMethods.VisitWebsite("https://forums.lc");
 
         void DgOccupations_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
@@ -1826,19 +1763,8 @@ namespace FTAnalyzer
                         wardeadCountry.Enabled = !ckbWDIgnoreLocations.Checked;
                         await Analytics.TrackAction(Analytics.MainFormAction, Analytics.WorldWarsTabEvent);
                     }
-                    else if (tabSelector.SelectedTab == tabLostCousins)
-                    {
-                        HourGlass(this, true);
-                        btnLC1881EW.Enabled = btnLC1881Scot.Enabled = btnLC1841EW.Enabled =
-                            btnLC1881Canada.Enabled = btnLC1880USA.Enabled = btnLC1911Ireland.Enabled =
-                            btnLC1911EW.Enabled = ft.IndividualCount > 0;
-                        await UpdateLCReportsAsync();
-                        txtLCEmail.Text = RegistrySettings.GetStringRegistryValue("LostCousinsEmail", string.Empty);
-                        chkLCRootPersonConfirm.Text = $"Confirm {ft.RootPerson} as root Person";
-                        tabLostCousins.Refresh();
-                        await Analytics.TrackAction(Analytics.MainFormAction, Analytics.LostCousinsTabEvent);
-                        HourGlass(this, false);
-                    }
+                    else if (LostCousinsTabSelected() is Task lostCousinsWork)
+                        await lostCousinsWork;
                     else if (tabSelector.SelectedTab == tabToday)
                     {
                         bool todaysMonth = RegistrySettings.GetBoolRegistryValue("Todays Events Month", false);
@@ -2163,243 +2089,21 @@ namespace FTAnalyzer
         #endregion
 
         #region Lost Cousins
-        async void CkbRestrictions_CheckedChanged(object sender, EventArgs e) => await UpdateLCReportsAsync();
+        // The Lost Cousins tab lives in the optional FTAnalyzer.LostCousins project. These hooks are
+        // implemented there; when that project isn't present the compiler removes every call.
+        partial void AddLostCousinsTab();
+        partial void ApplyLostCousinsTheme();
+        partial void LayoutLostCousinsTab();
+        partial void ClearLostCousinsTab();
+        partial void LostCousinsTabSelected(ref Task? work);
 
-        void LostCousinsCensus(CensusDate censusDate, string reportTitle)
+        // The work to await if the Lost Cousins tab is the one now showing, otherwise null
+        Task? LostCousinsTabSelected()
         {
-            HourGlass(this, true);
-            Census census = new(censusDate, true);
-            Predicate<CensusIndividual> relationFilter = relTypesLC.BuildFilter<CensusIndividual>(x => x.RelationType);
-            Predicate<Individual> individualRelationFilter = relTypesLC.BuildFilter<Individual>(x => x.RelationType);
-            census.SetupLCCensus(relationFilter, ckbShowLCEntered.Checked, individualRelationFilter);
-            if (ckbShowLCEntered.Checked)
-                census.Text = $"{reportTitle} already entered into Lost Cousins website (includes entries with no country)";
-            else
-                census.Text = $"{reportTitle} to enter into Lost Cousins website";
-            DisposeDuplicateForms(census);
-            ShowOnCurrentScreen(census);
-            Task.Run(() => Analytics.TrackActionAsync(Analytics.LostCousinsAction, Analytics.LCReportYearEvent, censusDate.BestYear.ToString()));
-            HourGlass(this, false);
+            Task? work = null;
+            LostCousinsTabSelected(ref work);
+            return work;
         }
-
-        async void BtnLCLogin_Click(object sender, EventArgs e)
-        {
-            HourGlass(this, true);
-            try
-            {
-                RegistrySettings.SetRegistryValue("LostCousinsEmail", txtLCEmail.Text, RegistryValueKind.String);
-            }
-            catch (IOException)
-            {
-                UIHelpers.ShowMessage("Error unable to save Lost Cousins email address preference. Please check App has rights to save user preferences to registry.");
-            }
-            bool websiteAvailable = await Program.LCClient.LostCousinsLoginAsync(txtLCEmail.Text, txtLCPassword.Text);
-            lcLoggedIn = websiteAvailable;
-            ApplyLostCousinsStatusColors(btnLCLogin, websiteAvailable);
-            btnLCLogin.Enabled = !websiteAvailable;
-            btnUpdateLostCousinsWebsite.Visible = websiteAvailable;
-            ApplyLostCousinsStatusColors(btnCheckMyAncestors, websiteAvailable);
-            lblCheckAncestors.Text = websiteAvailable ? "Logged into Lost Cousins" : "Not Currently Logged in Use Updates Page to Login";
-            HourGlass(this, false);
-            if (websiteAvailable)
-                UIHelpers.ShowMessage("Lost Cousins login succeeded.");
-            else
-                UIHelpers.ShowMessage("Unable to login to Lost Cousins website. Check email/password and try again.");
-        }
-
-        List<CensusIndividual> LCUpdates = [];
-        List<CensusIndividual> LCInvalidReferences = [];
-
-        void BtnLCPotentialUploads_Click(object sender, EventArgs e)
-        {
-            HourGlass(this, true);
-            Census census = new(CensusDate.ANYCENSUS, true);
-            census.SetupLCupdateList(LCUpdates);
-            census.Text = $"Potential Records to upload to Lost Cousins Website";
-            DisposeDuplicateForms(census);
-            Analytics.TrackAction(Analytics.LostCousinsAction, Analytics.PreviewLostCousins);
-            ShowOnCurrentScreen(census);
-            HourGlass(this, false);
-        }
-
-        void BtnViewInvalidRefs_Click(object sender, EventArgs e)
-        {
-            HourGlass(this, true);
-            Census census = new(CensusDate.ANYCENSUS, true);
-            census.SetupLCupdateList(LCInvalidReferences);
-            census.Text = $"Incompatible Census References in Records to upload to Lost Cousins Website";
-            DisposeDuplicateForms(census);
-            Analytics.TrackAction(Analytics.LostCousinsAction, Analytics.PreviewLostCousins);
-            ShowOnCurrentScreen(census);
-            HourGlass(this, false);
-        }
-
-        async void BtnUpdateLostCousinsWebsite_Click(object sender, EventArgs e)
-        {
-            btnUpdateLostCousinsWebsite.Enabled = false;
-            if (LCUpdates?.Count > 0)
-            {
-                rtbLCoutput.Text = string.Empty;
-                int response = UIHelpers.ShowYesNo($"You have {LCUpdates.Count} possible records to add to Lost Cousins. Proceed?", "Lost Cousins");
-                if (response == UIHelpers.Yes)
-                {
-                    rtbLCoutput.Text = "Started Processing Lost Cousins entries.\n\n";
-                    Progress<string> outputText = new(value => { rtbLCoutput.AppendText(value); });
-                    int count = await Task.Run(() => ExportToLostCousins.ProcessListAsync(LCUpdates, outputText));
-                    string resultText = $"{DateTime.Now.ToUniversalTime():yyyy-MM-dd HH:mm}: uploaded {count} records";
-                    await Analytics.TrackActionAsync(Analytics.LostCousinsAction, Analytics.UpdateLostCousins, resultText);
-                    SpecialMethods.VisitWebsite("https://www.lostcousins.com/pages/members/ancestors/");
-                    await UpdateLCReportsAsync();
-                }
-            }
-            else
-                UIHelpers.ShowMessage("You have no records to add to Lost Cousins at this time. Use the Research Suggestions to find more people on the census, or enter/update missing or incomplete census references.");
-            btnUpdateLostCousinsWebsite.Enabled = true;
-        }
-
-        // Run potentially expensive Lost Cousins calculations off the UI thread.
-        async Task UpdateLCReportsAsync()
-        {
-            // Indicate work in progress on the status bar while reports are generated.
-            string previousStatus = tsStatusLabel.Text ?? string.Empty;
-            tsStatusLabel.Text = "Loading Lost Cousins Report";
-
-            Predicate<Individual> individualFilter = relTypesLC.BuildFilter<Individual>(x => x.RelationType);
-            Predicate<CensusIndividual> censusFilter = relTypesLC.BuildFilter<CensusIndividual>(x => x.RelationType, true);
-
-            try
-            {
-                rtbLostCousins.Text = await ft.UpdateLostCousinsReport(individualFilter);
-                var updatesTask = Task.Run(() =>
-                {
-                    List<CensusIndividual> updates = [];
-                    List<CensusIndividual> invalid = [];
-                    string text = ft.LCOutput(updates, invalid, censusFilter);
-                    return (updates, invalid, text);
-                });
-                var updatesResult = await updatesTask.ConfigureAwait(true);
-
-                // Apply results to UI controls. Hardcoded black (the designer's initial state
-                // uses red as a "please login" warning) - theme-aware instead so it stays legible
-                // once real data replaces the warning text.
-                rtbLCUpdateData.ForeColor = Theme.ActiveColors.Text;
-                LCUpdates = updatesResult.updates;
-                LCInvalidReferences = updatesResult.invalid;
-                rtbLCUpdateData.Text = updatesResult.text;
-            }
-            finally
-            {
-                tsStatusLabel.Text = previousStatus;
-            }
-        }
-
-        void BtnCheckMyAncestors_Click(object sender, EventArgs e)
-        {
-            if (lcLoggedIn)
-            {
-                Progress<string> outputText = new(rtbCheckAncestors.AppendText);
-                dgCheckAncestors.DataSource = ExportToLostCousins.VerifyAncestorsAsync(outputText);
-                dgCheckAncestors.Refresh();
-
-            }
-        }
-
-        void BtnLCMissingCountry_Click(object sender, EventArgs e)
-        {
-            HourGlass(this, true);
-            Predicate<Individual> relationFilter = relTypesLC.BuildFilter<Individual>(x => x.RelationType);
-            People people = new();
-            people.SetupLCNoCountry(relationFilter);
-            DisposeDuplicateForms(people);
-            ShowOnCurrentScreen(people);
-            Analytics.TrackAction(Analytics.LostCousinsAction, Analytics.NoLCCountryEvent);
-            HourGlass(this, false);
-        }
-
-        async void RelTypesLC_RelationTypesChanged(object sender, EventArgs e) => await UpdateLCReportsAsync();
-
-        void TxtLCEmail_TextChanged(object sender, EventArgs e) => ClearLogin();
-
-        void TxtLCPassword_TextChanged(object sender, EventArgs e) => ClearLogin();
-
-        void ClearLogin()
-        {
-            if (btnUpdateLostCousinsWebsite.Visible) // if we can login clear cookies to reset session
-                Program.LCClient.EmptyCookieJar();
-            lcLoggedIn = false;
-            ApplyLostCousinsStatusColors(btnLCLogin, false);
-            btnLCLogin.Enabled = true;
-            btnUpdateLostCousinsWebsite.Visible = false;
-        }
-
-        void BtnLCDuplicates_Click(object sender, EventArgs e)
-        {
-            HourGlass(this, true);
-            Predicate<Individual> relationFilter = relTypesLC.BuildFilter<Individual>(x => x.RelationType);
-            People people = new();
-            people.SetupLCDuplicates(relationFilter);
-            DisposeDuplicateForms(people);
-            ShowOnCurrentScreen(people);
-            Analytics.TrackAction(Analytics.LostCousinsAction, Analytics.LCDuplicatesEvent);
-            HourGlass(this, false);
-        }
-
-        void BtnLCnoCensus_Click(object sender, EventArgs e)
-        {
-            HourGlass(this, true);
-            Predicate<Individual> relationFilter = relTypesLC.BuildFilter<Individual>(x => x.RelationType);
-            People people = new();
-            people.SetupLCnoCensus(relationFilter);
-            DisposeDuplicateForms(people);
-            ShowOnCurrentScreen(people);
-            Analytics.TrackAction(Analytics.LostCousinsAction, Analytics.NoLCCensusEvent);
-            HourGlass(this, false);
-        }
-
-        void ChkLCRootPersonConfirm_CheckedChanged(object sender, EventArgs e)
-        {
-            bool confirmed = chkLCRootPersonConfirm.Checked;
-            btnUpdateLostCousinsWebsite.Enabled = confirmed;
-            btnUpdateLostCousinsWebsite.FlatStyle = FlatStyle.Flat;
-            btnUpdateLostCousinsWebsite.UseVisualStyleBackColor = false;
-            // Unconfirmed uses the same paler PrimaryPale ApplyReferralsButtonColors uses for its
-            // disabled state - not Danger - since "not yet confirmed" isn't a warning/error, just
-            // not-ready-yet, and PrimaryPale gives WinForms' hardcoded disabled-text gray enough
-            // contrast to stay readable.
-            btnUpdateLostCousinsWebsite.BackColor = confirmed ? Theme.ActiveColors.Primary : Theme.ActiveColors.PrimaryPale;
-            btnUpdateLostCousinsWebsite.ForeColor = Theme.ActiveColors.OnPrimary;
-            btnUpdateLostCousinsWebsite.FlatAppearance.BorderColor = btnUpdateLostCousinsWebsite.BackColor;
-        }
-
-        void BtnLC1881EW_Click(object sender, EventArgs e) => LostCousinsCensus(CensusDate.EWCENSUS1881, "1881 England & Wales Census Records on file");
-
-        void BtnLC1881Scot_Click(object sender, EventArgs e) => LostCousinsCensus(CensusDate.SCOTCENSUS1881, "1881 Scotland Census Records on file");
-
-        void BtnLC1881Canada_Click(object sender, EventArgs e) => LostCousinsCensus(CensusDate.CANADACENSUS1881, "1881 Canada Census Records on file");
-
-        void BtnLC1841EW_Click(object sender, EventArgs e) => LostCousinsCensus(CensusDate.EWCENSUS1841, "1841 England & Wales Census Records on file");
-
-        void BtnLC1911EW_Click(object sender, EventArgs e) => LostCousinsCensus(CensusDate.EWCENSUS1911, "1911 England & Wales Census Records on file");
-
-        void BtnLC1880USA_Click(object sender, EventArgs e) => LostCousinsCensus(CensusDate.USCENSUS1880, "1880 US Census Records on file");
-
-        void BtnLC1911Ireland_Click(object sender, EventArgs e) => LostCousinsCensus(CensusDate.IRELANDCENSUS1911, "1911 Ireland Census Records on file");
-
-        void BtnLC1940USA_Click(object sender, EventArgs e) => LostCousinsCensus(CensusDate.USCENSUS1940, "1940 US Census Records on file");
-
-        void LabLostCousinsWeb_Click(object sender, EventArgs e)
-        {
-            SpecialMethods.VisitWebsite("https://www.lostcousins.com/?ref=LC585149");
-            Analytics.TrackAction(Analytics.LostCousinsAction, Analytics.LCWebLinkEvent);
-        }
-
-        void LabLostCousinsWeb_MouseEnter(object sender, EventArgs e)
-        {
-            storedCursor = Cursor;
-            Cursor = Cursors.Hand;
-        }
-
-        void LabLostCousinsWeb_MouseLeave(object sender, EventArgs e) => Cursor = storedCursor;
         #endregion
 
         #region ToolStrip Clicks
@@ -3651,7 +3355,6 @@ namespace FTAnalyzer
                     if (cbf.Equals(f))
                         stillThere = true;
                 }
-                btnReferrals.Enabled = true;
                 HourGlass(this, false);
             }
             return stillThere;
@@ -3816,39 +3519,6 @@ namespace FTAnalyzer
                         ctxViewNotes.Show(MousePosition);
                     }
                 }
-            }
-        }
-        #endregion
-
-        #region Referrals
-        void CmbReferrals_Click(object sender, EventArgs e)
-        {
-            if (cmbReferrals.Items.Count == 0)
-            {
-                HourGlass(this, true);
-                List<Individual> list = [.. ft.AllIndividuals];
-                list.Sort(new NameComparer<Individual>(true, false));
-                foreach (Individual ind in list)
-                    cmbReferrals.Items.Add(ind);
-                btnReferrals.Enabled = true;
-                HourGlass(this, false);
-            }
-        }
-
-        void BtnReferrals_Click(object sender, EventArgs e)
-        {
-            if (cmbReferrals.SelectedItem is Individual selected)
-            {
-                HourGlass(this, true);
-                Individual? root = ft.RootPerson;
-                Progress<string> noOpProgress = new(_ => { });
-                ft.SetRelations(selected.IndividualID, noOpProgress);
-                LostCousinsReferral lcr = new(selected, ckbReferralInCommon.Checked);
-                DisposeDuplicateForms(lcr);
-                ShowOnCurrentScreen(lcr);
-                if (root is not null)
-                    ft.SetRelations(root.IndividualID, noOpProgress);
-                HourGlass(this, false);
             }
         }
         #endregion

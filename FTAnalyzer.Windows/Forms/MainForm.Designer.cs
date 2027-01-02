@@ -28,7 +28,6 @@ namespace FTAnalyzer
                 fonts?.Dispose();
                 rfhDuplicates?.Dispose();
                 cts?.Dispose();
-                storedCursor?.Dispose();
             }
             catch (Exception) { }
         }
@@ -214,8 +213,6 @@ namespace FTAnalyzer
             tsStatusLabel = new ToolStripStatusLabel();
             toolTips = new ToolTip(components);
             tbDuplicateScore = new FTAnalyzer.Theme.ThemedTrackBar();
-            chkLCRootPersonConfirm = new FTAnalyzer.Theme.ThemedCheckBox();
-            dgCheckAncestors = new DataGridView();
             labErrorTabAggrMatch = new Label();
             labErrorTabLooseMatch = new Label();
             chkIgnoreUnnamedTwins = new FTAnalyzer.Theme.ThemedCheckBox();
@@ -231,7 +228,6 @@ namespace FTAnalyzer
             chkAnyCensusYear = new FTAnalyzer.Theme.ThemedCheckBox();
             ckbIgnoreAll = new FTAnalyzer.Theme.ThemedCheckBox();
             ckbTTIgnoreLocations = new FTAnalyzer.Theme.ThemedCheckBox();
-            btnUpdateLostCousinsWebsite = new Button();
             printPreviewDialog = new PrintPreviewDialog();
             printDialog = new PrintDialog();
             printDocument = new System.Drawing.Printing.PrintDocument();
@@ -272,47 +268,6 @@ namespace FTAnalyzer
             btnUSColourCensus = new Button();
             btnColourBMD = new Button();
             relTypesResearchSuggest = new FTAnalyzer.Forms.Controls.RelationTypes();
-            tabLostCousins = new TabPage();
-            LCSubTabs = new FTAnalyzer.Theme.HighlightTabControl();
-            LCReportsTab = new TabPage();
-            splitLostCousins = new SplitContainer();
-            linkLabel2 = new LinkLabel();
-            LabLostCousinsWeb = new LinkLabel();
-            Referrals = new FTAnalyzer.Theme.ThemedGroupBox();
-            ckbReferralInCommon = new FTAnalyzer.Theme.ThemedCheckBox();
-            btnReferrals = new Button();
-            cmbReferrals = new ComboBox();
-            labLCSelectInd = new Label();
-            btnLCDuplicates = new Button();
-            btnLCMissingCountry = new Button();
-            btnLCnoCensus = new Button();
-            btnLC1911EW = new Button();
-            ckbShowLCEntered = new FTAnalyzer.Theme.ThemedCheckBox();
-            btnLC1841EW = new Button();
-            btnLC1880USA = new Button();
-            btnLC1940USA = new Button();
-            btnLC1911Ireland = new Button();
-            btnLC1881EW = new Button();
-            btnLC1881Canada = new Button();
-            btnLC1881Scot = new Button();
-            relTypesLC = new FTAnalyzer.Forms.Controls.RelationTypes();
-            rtbLostCousins = new RichTextBox();
-            LCUpdatesTab = new TabPage();
-            rtbLCoutput = new FTAnalyzer.Utilities.ScrollingRichTextBox();
-            btnViewInvalidRefs = new Button();
-            btnLCPotentialUploads = new Button();
-            labLCUpdatesCensusRec = new Label();
-            rtbLCUpdateData = new RichTextBox();
-            groupBox8 = new FTAnalyzer.Theme.ThemedGroupBox();
-            btnLCLogin = new Button();
-            labLCUpdatesPassword = new Label();
-            labLCUpdatesEmail = new Label();
-            txtLCEmail = new TextBox();
-            txtLCPassword = new MaskedTextBox();
-            LCVerifyTab = new TabPage();
-            rtbCheckAncestors = new FTAnalyzer.Utilities.ScrollingRichTextBox();
-            btnCheckMyAncestors = new Button();
-            lblCheckAncestors = new Label();
             tabCensus = new TabPage();
             groupBox2 = new FTAnalyzer.Theme.ThemedGroupBox();
             btnAliveOnDate = new Button();
@@ -470,7 +425,6 @@ namespace FTAnalyzer
             mnuSetRoot.SuspendLayout();
             statusStrip.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)tbDuplicateScore).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)dgCheckAncestors).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgDataErrors).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgCountries).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgRegions).BeginInit();
@@ -483,17 +437,6 @@ namespace FTAnalyzer
             gbFilters.SuspendLayout();
             groupBox7.SuspendLayout();
             groupBox3.SuspendLayout();
-            tabLostCousins.SuspendLayout();
-            LCSubTabs.SuspendLayout();
-            LCReportsTab.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)splitLostCousins).BeginInit();
-            splitLostCousins.Panel1.SuspendLayout();
-            splitLostCousins.Panel2.SuspendLayout();
-            splitLostCousins.SuspendLayout();
-            Referrals.SuspendLayout();
-            LCUpdatesTab.SuspendLayout();
-            groupBox8.SuspendLayout();
-            LCVerifyTab.SuspendLayout();
             tabCensus.SuspendLayout();
             groupBox2.SuspendLayout();
             groupBox10.SuspendLayout();
@@ -1232,39 +1175,6 @@ namespace FTAnalyzer
             tbDuplicateScore.Value = 1;
             tbDuplicateScore.Scroll += TbDuplicateScore_Scroll;
             // 
-            // chkLCRootPersonConfirm
-            // 
-            chkLCRootPersonConfirm.Font = new Font("Microsoft Sans Serif", 8.25F);
-            chkLCRootPersonConfirm.Location = new Point(35, 170);
-            chkLCRootPersonConfirm.Margin = new Padding(4);
-            chkLCRootPersonConfirm.Name = "chkLCRootPersonConfirm";
-            chkLCRootPersonConfirm.RightToLeft = RightToLeft.Yes;
-            chkLCRootPersonConfirm.Size = new Size(475, 28);
-            chkLCRootPersonConfirm.TabIndex = 4;
-            chkLCRootPersonConfirm.Text = "rootperson";
-            chkLCRootPersonConfirm.TextAlign = ContentAlignment.MiddleRight;
-            toolTips.SetToolTip(chkLCRootPersonConfirm, "The Lost Cousins Data includes a relationship field please make sure the root person relates to the root person on the Lost Cousins website.");
-            chkLCRootPersonConfirm.UseVisualStyleBackColor = true;
-            chkLCRootPersonConfirm.CheckedChanged += ChkLCRootPersonConfirm_CheckedChanged;
-            // 
-            // dgCheckAncestors
-            // 
-            dgCheckAncestors.AllowUserToAddRows = false;
-            dgCheckAncestors.AllowUserToDeleteRows = false;
-            dgCheckAncestors.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            dgCheckAncestors.ColumnHeadersHeight = 40;
-            dgCheckAncestors.Location = new Point(4, 98);
-            dgCheckAncestors.Margin = new Padding(4);
-            dgCheckAncestors.Name = "dgCheckAncestors";
-            dgCheckAncestors.ReadOnly = true;
-            dgCheckAncestors.RowHeadersWidth = 82;
-            dgCheckAncestors.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgCheckAncestors.ShowCellToolTips = false;
-            dgCheckAncestors.ShowEditingIcon = false;
-            dgCheckAncestors.Size = new Size(1217, 358);
-            dgCheckAncestors.TabIndex = 7;
-            toolTips.SetToolTip(dgCheckAncestors, "Double click to see list of facts for that individual");
-            // 
             // labErrorTabAggrMatch
             // 
             labErrorTabAggrMatch.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -1577,19 +1487,6 @@ namespace FTAnalyzer
             toolTips.SetToolTip(ckbTTIgnoreLocations, "When checked, the Default Country selection below is ignored and greyed out, since the filter includes people regardless of country.");
             ckbTTIgnoreLocations.UseVisualStyleBackColor = true;
             ckbTTIgnoreLocations.CheckedChanged += CkbTTIgnoreLocations_CheckedChanged;
-            // 
-            // btnUpdateLostCousinsWebsite
-            // 
-            btnUpdateLostCousinsWebsite.Enabled = false;
-            btnUpdateLostCousinsWebsite.Location = new Point(349, 201);
-            btnUpdateLostCousinsWebsite.Margin = new Padding(4);
-            btnUpdateLostCousinsWebsite.Name = "btnUpdateLostCousinsWebsite";
-            btnUpdateLostCousinsWebsite.Size = new Size(161, 26);
-            btnUpdateLostCousinsWebsite.TabIndex = 5;
-            btnUpdateLostCousinsWebsite.Text = "Update Lost Cousins site";
-            btnUpdateLostCousinsWebsite.UseVisualStyleBackColor = true;
-            btnUpdateLostCousinsWebsite.Visible = false;
-            btnUpdateLostCousinsWebsite.Click += BtnUpdateLostCousinsWebsite_Click;
             // 
             // printPreviewDialog
             // 
@@ -2113,536 +2010,6 @@ namespace FTAnalyzer
             relTypesResearchSuggest.Size = new Size(400, 122);
             relTypesResearchSuggest.TabIndex = 26;
             relTypesResearchSuggest.RelationTypesChanged += RelTypesColoured_RelationTypesChanged;
-            // 
-            // tabLostCousins
-            // 
-            tabLostCousins.Controls.Add(LCSubTabs);
-            tabLostCousins.Location = new Point(4, 24);
-            tabLostCousins.Margin = new Padding(4);
-            tabLostCousins.Name = "tabLostCousins";
-            tabLostCousins.Padding = new Padding(4);
-            tabLostCousins.Size = new Size(1238, 466);
-            tabLostCousins.TabIndex = 5;
-            tabLostCousins.Text = " Lost Cousins ";
-            tabLostCousins.UseVisualStyleBackColor = true;
-            // 
-            // LCSubTabs
-            // 
-            LCSubTabs.Controls.Add(LCReportsTab);
-            LCSubTabs.Controls.Add(LCUpdatesTab);
-            LCSubTabs.Dock = DockStyle.Fill;
-            LCSubTabs.DrawMode = TabDrawMode.OwnerDrawFixed;
-            LCSubTabs.Location = new Point(4, 4);
-            LCSubTabs.Margin = new Padding(4);
-            LCSubTabs.Name = "LCSubTabs";
-            LCSubTabs.SelectedIndex = 0;
-            LCSubTabs.Size = new Size(1230, 458);
-            LCSubTabs.TabIndex = 0;
-            // 
-            // LCReportsTab
-            // 
-            LCReportsTab.Controls.Add(splitLostCousins);
-            LCReportsTab.Location = new Point(4, 24);
-            LCReportsTab.Margin = new Padding(4);
-            LCReportsTab.Name = "LCReportsTab";
-            LCReportsTab.Padding = new Padding(4);
-            LCReportsTab.Size = new Size(1222, 430);
-            LCReportsTab.TabIndex = 0;
-            LCReportsTab.Text = "Reports";
-            LCReportsTab.UseVisualStyleBackColor = true;
-            // 
-            // splitLostCousins
-            // 
-            splitLostCousins.Dock = DockStyle.Fill;
-            splitLostCousins.Location = new Point(4, 4);
-            splitLostCousins.Name = "splitLostCousins";
-            // 
-            // splitLostCousins.Panel1
-            // 
-            splitLostCousins.Panel1.Controls.Add(linkLabel2);
-            splitLostCousins.Panel1.Controls.Add(LabLostCousinsWeb);
-            splitLostCousins.Panel1.Controls.Add(Referrals);
-            splitLostCousins.Panel1.Controls.Add(btnLCDuplicates);
-            splitLostCousins.Panel1.Controls.Add(btnLCMissingCountry);
-            splitLostCousins.Panel1.Controls.Add(btnLCnoCensus);
-            splitLostCousins.Panel1.Controls.Add(btnLC1911EW);
-            splitLostCousins.Panel1.Controls.Add(ckbShowLCEntered);
-            splitLostCousins.Panel1.Controls.Add(btnLC1841EW);
-            splitLostCousins.Panel1.Controls.Add(btnLC1880USA);
-            splitLostCousins.Panel1.Controls.Add(btnLC1940USA);
-            splitLostCousins.Panel1.Controls.Add(btnLC1911Ireland);
-            splitLostCousins.Panel1.Controls.Add(btnLC1881EW);
-            splitLostCousins.Panel1.Controls.Add(btnLC1881Canada);
-            splitLostCousins.Panel1.Controls.Add(btnLC1881Scot);
-            splitLostCousins.Panel1.Controls.Add(relTypesLC);
-            // 
-            // splitLostCousins.Panel2
-            //
-            splitLostCousins.Panel2.Controls.Add(rtbLostCousins);
-            splitLostCousins.Panel2.Padding = new Padding(12, 0, 12, 12);
-            splitLostCousins.Size = new Size(1214, 422);
-            splitLostCousins.SplitterDistance = 583;
-            splitLostCousins.TabIndex = 41;
-            // 
-            // linkLabel2
-            // 
-            linkLabel2.AutoSize = true;
-            linkLabel2.Font = new Font("Microsoft Sans Serif", 9.75F);
-            linkLabel2.Location = new Point(427, 80);
-            linkLabel2.Margin = new Padding(4, 0, 4, 0);
-            linkLabel2.Name = "linkLabel2";
-            linkLabel2.Size = new Size(124, 16);
-            linkLabel2.TabIndex = 52;
-            linkLabel2.TabStop = true;
-            linkLabel2.Text = "Lost Cousins Forum";
-            linkLabel2.LinkClicked += LinkLabel2_Click;
-            linkLabel2.Click += LinkLabel2_Click;
-            // 
-            // LabLostCousinsWeb
-            // 
-            LabLostCousinsWeb.AutoSize = true;
-            LabLostCousinsWeb.Font = new Font("Microsoft Sans Serif", 9.75F);
-            LabLostCousinsWeb.Location = new Point(427, 35);
-            LabLostCousinsWeb.Margin = new Padding(4, 0, 4, 0);
-            LabLostCousinsWeb.Name = "LabLostCousinsWeb";
-            LabLostCousinsWeb.Size = new Size(136, 16);
-            LabLostCousinsWeb.TabIndex = 36;
-            LabLostCousinsWeb.TabStop = true;
-            LabLostCousinsWeb.Text = "Lost Cousins Website";
-            LabLostCousinsWeb.LinkClicked += LabLostCousinsWeb_Click;
-            LabLostCousinsWeb.Click += LabLostCousinsWeb_Click;
-            // 
-            // Referrals
-            // 
-            Referrals.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            Referrals.Controls.Add(ckbReferralInCommon);
-            Referrals.Controls.Add(btnReferrals);
-            Referrals.Controls.Add(cmbReferrals);
-            Referrals.Controls.Add(labLCSelectInd);
-            Referrals.Location = new Point(4, 319);
-            Referrals.Margin = new Padding(4);
-            Referrals.Name = "Referrals";
-            Referrals.Padding = new Padding(4);
-            Referrals.Size = new Size(563, 96);
-            Referrals.TabIndex = 51;
-            Referrals.TabStop = false;
-            Referrals.Text = "Referrals";
-            // 
-            // ckbReferralInCommon
-            // 
-            ckbReferralInCommon.AutoSize = true;
-            ckbReferralInCommon.Location = new Point(14, 57);
-            ckbReferralInCommon.Margin = new Padding(4);
-            ckbReferralInCommon.Name = "ckbReferralInCommon";
-            ckbReferralInCommon.Size = new Size(170, 19);
-            ckbReferralInCommon.TabIndex = 3;
-            ckbReferralInCommon.Text = "Limit to Common Relatives";
-            ckbReferralInCommon.UseVisualStyleBackColor = true;
-            // 
-            // btnReferrals
-            // 
-            btnReferrals.Location = new Point(262, 52);
-            btnReferrals.Margin = new Padding(4);
-            btnReferrals.Name = "btnReferrals";
-            btnReferrals.Size = new Size(293, 26);
-            btnReferrals.TabIndex = 2;
-            btnReferrals.Text = "Generate Referral Report for this Individual";
-            btnReferrals.UseVisualStyleBackColor = true;
-            btnReferrals.Click += BtnReferrals_Click;
-            // 
-            // cmbReferrals
-            // 
-            cmbReferrals.FormattingEnabled = true;
-            cmbReferrals.Location = new Point(120, 22);
-            cmbReferrals.Margin = new Padding(4);
-            cmbReferrals.Name = "cmbReferrals";
-            cmbReferrals.Size = new Size(423, 23);
-            cmbReferrals.TabIndex = 1;
-            cmbReferrals.Click += CmbReferrals_Click;
-            // 
-            // labLCSelectInd
-            // 
-            labLCSelectInd.AutoSize = true;
-            labLCSelectInd.Location = new Point(8, 25);
-            labLCSelectInd.Margin = new Padding(4, 0, 4, 0);
-            labLCSelectInd.Name = "labLCSelectInd";
-            labLCSelectInd.Size = new Size(93, 15);
-            labLCSelectInd.TabIndex = 0;
-            labLCSelectInd.Text = "Select Individual";
-            // 
-            // btnLCDuplicates
-            // 
-            btnLCDuplicates.AutoSize = true;
-            btnLCDuplicates.Location = new Point(203, 280);
-            btnLCDuplicates.Margin = new Padding(4);
-            btnLCDuplicates.Name = "btnLCDuplicates";
-            btnLCDuplicates.Size = new Size(176, 31);
-            btnLCDuplicates.TabIndex = 50;
-            btnLCDuplicates.Text = "Entries with Duplicate Facts";
-            btnLCDuplicates.UseVisualStyleBackColor = true;
-            btnLCDuplicates.Click += BtnLCDuplicates_Click;
-            // 
-            // btnLCMissingCountry
-            // 
-            btnLCMissingCountry.AutoSize = true;
-            btnLCMissingCountry.Location = new Point(17, 280);
-            btnLCMissingCountry.Margin = new Padding(4);
-            btnLCMissingCountry.Name = "btnLCMissingCountry";
-            btnLCMissingCountry.Size = new Size(176, 31);
-            btnLCMissingCountry.TabIndex = 49;
-            btnLCMissingCountry.Text = "Entries with no Country";
-            btnLCMissingCountry.UseVisualStyleBackColor = true;
-            btnLCMissingCountry.Click += BtnLCMissingCountry_Click;
-            // 
-            // btnLCnoCensus
-            // 
-            btnLCnoCensus.AutoSize = true;
-            btnLCnoCensus.Location = new Point(395, 280);
-            btnLCnoCensus.Margin = new Padding(4);
-            btnLCnoCensus.Name = "btnLCnoCensus";
-            btnLCnoCensus.Size = new Size(172, 31);
-            btnLCnoCensus.TabIndex = 39;
-            btnLCnoCensus.Text = "Entries with bad Census";
-            btnLCnoCensus.UseVisualStyleBackColor = true;
-            btnLCnoCensus.Click += BtnLCnoCensus_Click;
-            // 
-            // btnLC1911EW
-            // 
-            btnLC1911EW.AutoSize = true;
-            btnLC1911EW.Location = new Point(11, 205);
-            btnLC1911EW.Margin = new Padding(4);
-            btnLC1911EW.Name = "btnLC1911EW";
-            btnLC1911EW.Size = new Size(176, 31);
-            btnLC1911EW.TabIndex = 47;
-            btnLC1911EW.Text = "1911 Eng. && Wales Census";
-            btnLC1911EW.UseVisualStyleBackColor = true;
-            btnLC1911EW.Click += BtnLC1911EW_Click;
-            // 
-            // ckbShowLCEntered
-            // 
-            ckbShowLCEntered.AutoSize = true;
-            ckbShowLCEntered.Location = new Point(17, 244);
-            ckbShowLCEntered.Margin = new Padding(4);
-            ckbShowLCEntered.Name = "ckbShowLCEntered";
-            ckbShowLCEntered.Size = new Size(460, 19);
-            ckbShowLCEntered.TabIndex = 46;
-            ckbShowLCEntered.Text = "Show already entered to Lost Cousins (unticked = show those to yet to be entered)";
-            ckbShowLCEntered.UseVisualStyleBackColor = true;
-            // 
-            // btnLC1841EW
-            // 
-            btnLC1841EW.AutoSize = true;
-            btnLC1841EW.Location = new Point(11, 127);
-            btnLC1841EW.Margin = new Padding(4);
-            btnLC1841EW.Name = "btnLC1841EW";
-            btnLC1841EW.Size = new Size(176, 31);
-            btnLC1841EW.TabIndex = 45;
-            btnLC1841EW.Text = "1841 Eng. && Wales Census";
-            btnLC1841EW.UseVisualStyleBackColor = true;
-            btnLC1841EW.Click += BtnLC1841EW_Click;
-            // 
-            // btnLC1880USA
-            // 
-            btnLC1880USA.AutoSize = true;
-            btnLC1880USA.Location = new Point(379, 166);
-            btnLC1880USA.Margin = new Padding(4);
-            btnLC1880USA.Name = "btnLC1880USA";
-            btnLC1880USA.Size = new Size(172, 31);
-            btnLC1880USA.TabIndex = 27;
-            btnLC1880USA.Text = "1880 US Census";
-            btnLC1880USA.UseVisualStyleBackColor = true;
-            btnLC1880USA.Click += BtnLC1880USA_Click;
-            // 
-            // btnLC1940USA
-            // 
-            btnLC1940USA.AutoSize = true;
-            btnLC1940USA.Location = new Point(379, 205);
-            btnLC1940USA.Margin = new Padding(4);
-            btnLC1940USA.Name = "btnLC1940USA";
-            btnLC1940USA.Size = new Size(172, 31);
-            btnLC1940USA.TabIndex = 35;
-            btnLC1940USA.Text = "1940 US Census";
-            btnLC1940USA.UseVisualStyleBackColor = true;
-            btnLC1940USA.Click += BtnLC1940USA_Click;
-            // 
-            // btnLC1911Ireland
-            // 
-            btnLC1911Ireland.AutoSize = true;
-            btnLC1911Ireland.Location = new Point(195, 166);
-            btnLC1911Ireland.Margin = new Padding(4);
-            btnLC1911Ireland.Name = "btnLC1911Ireland";
-            btnLC1911Ireland.Size = new Size(176, 31);
-            btnLC1911Ireland.TabIndex = 44;
-            btnLC1911Ireland.Text = "1911 Ireland Census";
-            btnLC1911Ireland.UseVisualStyleBackColor = true;
-            btnLC1911Ireland.Click += BtnLC1911Ireland_Click;
-            // 
-            // btnLC1881EW
-            // 
-            btnLC1881EW.AutoSize = true;
-            btnLC1881EW.Location = new Point(11, 166);
-            btnLC1881EW.Margin = new Padding(4);
-            btnLC1881EW.Name = "btnLC1881EW";
-            btnLC1881EW.Size = new Size(176, 31);
-            btnLC1881EW.TabIndex = 43;
-            btnLC1881EW.Text = "1881 Eng. && Wales Census";
-            btnLC1881EW.UseVisualStyleBackColor = true;
-            btnLC1881EW.Click += BtnLC1881EW_Click;
-            // 
-            // btnLC1881Canada
-            // 
-            btnLC1881Canada.AutoSize = true;
-            btnLC1881Canada.Location = new Point(195, 205);
-            btnLC1881Canada.Margin = new Padding(4);
-            btnLC1881Canada.Name = "btnLC1881Canada";
-            btnLC1881Canada.Size = new Size(176, 31);
-            btnLC1881Canada.TabIndex = 42;
-            btnLC1881Canada.Text = "1881 Canada Census";
-            btnLC1881Canada.UseVisualStyleBackColor = true;
-            btnLC1881Canada.Click += BtnLC1881Canada_Click;
-            // 
-            // btnLC1881Scot
-            // 
-            btnLC1881Scot.AutoSize = true;
-            btnLC1881Scot.Location = new Point(195, 127);
-            btnLC1881Scot.Margin = new Padding(4);
-            btnLC1881Scot.Name = "btnLC1881Scot";
-            btnLC1881Scot.Size = new Size(176, 31);
-            btnLC1881Scot.TabIndex = 41;
-            btnLC1881Scot.Text = "1881 Scotland Census";
-            btnLC1881Scot.UseVisualStyleBackColor = true;
-            btnLC1881Scot.Click += BtnLC1881Scot_Click;
-            // 
-            // relTypesLC
-            // 
-            relTypesLC.AutoSize = true;
-            relTypesLC.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            relTypesLC.Location = new Point(4, 0);
-            relTypesLC.Margin = new Padding(7);
-            relTypesLC.Name = "relTypesLC";
-            relTypesLC.Size = new Size(400, 122);
-            relTypesLC.TabIndex = 48;
-            relTypesLC.RelationTypesChanged += RelTypesLC_RelationTypesChanged;
-            // 
-            // rtbLostCousins
-            // 
-            rtbLostCousins.BackColor = Color.White;
-            rtbLostCousins.BorderStyle = BorderStyle.None;
-            rtbLostCousins.Dock = DockStyle.Fill;
-            rtbLostCousins.Font = new Font("Microsoft Sans Serif", 9F);
-            rtbLostCousins.Location = new Point(0, 0);
-            rtbLostCousins.Margin = new Padding(4);
-            rtbLostCousins.Name = "rtbLostCousins";
-            rtbLostCousins.ReadOnly = true;
-            rtbLostCousins.Size = new Size(627, 422);
-            rtbLostCousins.TabIndex = 37;
-            rtbLostCousins.TabStop = false;
-            rtbLostCousins.Text = "";
-            // 
-            // LCUpdatesTab
-            // 
-            LCUpdatesTab.Controls.Add(rtbLCoutput);
-            LCUpdatesTab.Controls.Add(btnViewInvalidRefs);
-            LCUpdatesTab.Controls.Add(btnLCPotentialUploads);
-            LCUpdatesTab.Controls.Add(chkLCRootPersonConfirm);
-            LCUpdatesTab.Controls.Add(labLCUpdatesCensusRec);
-            LCUpdatesTab.Controls.Add(rtbLCUpdateData);
-            LCUpdatesTab.Controls.Add(groupBox8);
-            LCUpdatesTab.Controls.Add(btnUpdateLostCousinsWebsite);
-            LCUpdatesTab.Location = new Point(4, 24);
-            LCUpdatesTab.Margin = new Padding(4);
-            LCUpdatesTab.Name = "LCUpdatesTab";
-            LCUpdatesTab.Padding = new Padding(4);
-            LCUpdatesTab.Size = new Size(192, 72);
-            LCUpdatesTab.TabIndex = 1;
-            LCUpdatesTab.Text = "Updates";
-            LCUpdatesTab.UseVisualStyleBackColor = true;
-            // 
-            // rtbLCoutput
-            // 
-            rtbLCoutput.BackColor = SystemColors.Window;
-            rtbLCoutput.Font = new Font("Microsoft Sans Serif", 9F);
-            rtbLCoutput.Location = new Point(4, 234);
-            rtbLCoutput.Margin = new Padding(4);
-            rtbLCoutput.Name = "rtbLCoutput";
-            rtbLCoutput.ReadOnly = true;
-            rtbLCoutput.Size = new Size(1222, 258);
-            rtbLCoutput.TabIndex = 41;
-            rtbLCoutput.TabStop = false;
-            rtbLCoutput.Text = resources.GetString("rtbLCoutput.Text");
-            rtbLCoutput.TextChanged += RtbLCoutput_TextChanged;
-            // 
-            // btnViewInvalidRefs
-            // 
-            btnViewInvalidRefs.Location = new Point(177, 201);
-            btnViewInvalidRefs.Margin = new Padding(4);
-            btnViewInvalidRefs.Name = "btnViewInvalidRefs";
-            btnViewInvalidRefs.Size = new Size(161, 26);
-            btnViewInvalidRefs.TabIndex = 40;
-            btnViewInvalidRefs.Text = "View Invalid Census Refs";
-            btnViewInvalidRefs.UseVisualStyleBackColor = true;
-            btnViewInvalidRefs.Click += BtnViewInvalidRefs_Click;
-            // 
-            // btnLCPotentialUploads
-            // 
-            btnLCPotentialUploads.Location = new Point(7, 201);
-            btnLCPotentialUploads.Margin = new Padding(4);
-            btnLCPotentialUploads.Name = "btnLCPotentialUploads";
-            btnLCPotentialUploads.Size = new Size(161, 26);
-            btnLCPotentialUploads.TabIndex = 39;
-            btnLCPotentialUploads.Text = "View Potential Uploads";
-            btnLCPotentialUploads.UseVisualStyleBackColor = true;
-            btnLCPotentialUploads.Click += BtnLCPotentialUploads_Click;
-            // 
-            // labLCUpdatesCensusRec
-            // 
-            labLCUpdatesCensusRec.AutoSize = true;
-            labLCUpdatesCensusRec.Font = new Font("Microsoft Sans Serif", 9.75F);
-            labLCUpdatesCensusRec.Location = new Point(546, 14);
-            labLCUpdatesCensusRec.Margin = new Padding(4, 0, 4, 0);
-            labLCUpdatesCensusRec.Name = "labLCUpdatesCensusRec";
-            labLCUpdatesCensusRec.Size = new Size(382, 16);
-            labLCUpdatesCensusRec.TabIndex = 37;
-            labLCUpdatesCensusRec.Text = "Census Records with valid Reference to upload to Lost Cousins";
-            // 
-            // rtbLCUpdateData
-            // 
-            rtbLCUpdateData.BackColor = SystemColors.Window;
-            rtbLCUpdateData.BorderStyle = BorderStyle.None;
-            rtbLCUpdateData.Font = new Font("Microsoft Sans Serif", 9F);
-            rtbLCUpdateData.ForeColor = Color.Red;
-            rtbLCUpdateData.Location = new Point(550, 36);
-            rtbLCUpdateData.Margin = new Padding(4);
-            rtbLCUpdateData.Name = "rtbLCUpdateData";
-            rtbLCUpdateData.ReadOnly = true;
-            rtbLCUpdateData.Size = new Size(456, 195);
-            rtbLCUpdateData.TabIndex = 36;
-            rtbLCUpdateData.TabStop = false;
-            rtbLCUpdateData.Text = "Please Login to see data to update";
-            // 
-            // groupBox8
-            // 
-            groupBox8.Controls.Add(btnLCLogin);
-            groupBox8.Controls.Add(labLCUpdatesPassword);
-            groupBox8.Controls.Add(labLCUpdatesEmail);
-            groupBox8.Controls.Add(txtLCEmail);
-            groupBox8.Controls.Add(txtLCPassword);
-            groupBox8.Font = new Font("Microsoft Sans Serif", 9.75F);
-            groupBox8.Location = new Point(35, 25);
-            groupBox8.Margin = new Padding(4);
-            groupBox8.Name = "groupBox8";
-            groupBox8.Padding = new Padding(4);
-            groupBox8.Size = new Size(475, 136);
-            groupBox8.TabIndex = 1;
-            groupBox8.TabStop = false;
-            groupBox8.Text = "Lost Cousins Login Details";
-            // 
-            // btnLCLogin
-            // 
-            btnLCLogin.BackColor = Color.Red;
-            btnLCLogin.Location = new Point(362, 79);
-            btnLCLogin.Margin = new Padding(4);
-            btnLCLogin.Name = "btnLCLogin";
-            btnLCLogin.Size = new Size(88, 29);
-            btnLCLogin.TabIndex = 3;
-            btnLCLogin.Text = "Login";
-            btnLCLogin.UseVisualStyleBackColor = false;
-            btnLCLogin.Click += BtnLCLogin_Click;
-            // 
-            // labLCUpdatesPassword
-            // 
-            labLCUpdatesPassword.AutoSize = true;
-            labLCUpdatesPassword.Location = new Point(40, 83);
-            labLCUpdatesPassword.Margin = new Padding(4, 0, 4, 0);
-            labLCUpdatesPassword.Name = "labLCUpdatesPassword";
-            labLCUpdatesPassword.Size = new Size(67, 16);
-            labLCUpdatesPassword.TabIndex = 3;
-            labLCUpdatesPassword.Text = "Password";
-            labLCUpdatesPassword.TextAlign = ContentAlignment.TopRight;
-            // 
-            // labLCUpdatesEmail
-            // 
-            labLCUpdatesEmail.AutoSize = true;
-            labLCUpdatesEmail.Font = new Font("Microsoft Sans Serif", 9.75F);
-            labLCUpdatesEmail.Location = new Point(7, 36);
-            labLCUpdatesEmail.Margin = new Padding(4, 0, 4, 0);
-            labLCUpdatesEmail.Name = "labLCUpdatesEmail";
-            labLCUpdatesEmail.Size = new Size(95, 16);
-            labLCUpdatesEmail.TabIndex = 2;
-            labLCUpdatesEmail.Text = "Email Address";
-            labLCUpdatesEmail.TextAlign = ContentAlignment.TopRight;
-            // 
-            // txtLCEmail
-            // 
-            txtLCEmail.Location = new Point(126, 32);
-            txtLCEmail.Margin = new Padding(4);
-            txtLCEmail.Name = "txtLCEmail";
-            txtLCEmail.Size = new Size(323, 22);
-            txtLCEmail.TabIndex = 1;
-            txtLCEmail.TextChanged += TxtLCEmail_TextChanged;
-            // 
-            // txtLCPassword
-            // 
-            txtLCPassword.Location = new Point(126, 80);
-            txtLCPassword.Margin = new Padding(4);
-            txtLCPassword.Name = "txtLCPassword";
-            txtLCPassword.PasswordChar = '*';
-            txtLCPassword.Size = new Size(228, 22);
-            txtLCPassword.TabIndex = 2;
-            txtLCPassword.TextChanged += TxtLCPassword_TextChanged;
-            // 
-            // LCVerifyTab
-            // 
-            LCVerifyTab.Controls.Add(rtbCheckAncestors);
-            LCVerifyTab.Controls.Add(dgCheckAncestors);
-            LCVerifyTab.Controls.Add(btnCheckMyAncestors);
-            LCVerifyTab.Controls.Add(lblCheckAncestors);
-            LCVerifyTab.Location = new Point(4, 24);
-            LCVerifyTab.Margin = new Padding(4);
-            LCVerifyTab.Name = "LCVerifyTab";
-            LCVerifyTab.Size = new Size(1222, 430);
-            LCVerifyTab.TabIndex = 2;
-            LCVerifyTab.Text = "Verification";
-            LCVerifyTab.UseVisualStyleBackColor = true;
-            // 
-            // rtbCheckAncestors
-            // 
-            rtbCheckAncestors.BackColor = SystemColors.Window;
-            rtbCheckAncestors.BorderStyle = BorderStyle.None;
-            rtbCheckAncestors.Font = new Font("Microsoft Sans Serif", 9F);
-            rtbCheckAncestors.ForeColor = Color.Red;
-            rtbCheckAncestors.Location = new Point(390, 14);
-            rtbCheckAncestors.Margin = new Padding(4);
-            rtbCheckAncestors.Name = "rtbCheckAncestors";
-            rtbCheckAncestors.ReadOnly = true;
-            rtbCheckAncestors.Size = new Size(835, 76);
-            rtbCheckAncestors.TabIndex = 37;
-            rtbCheckAncestors.TabStop = false;
-            rtbCheckAncestors.Text = "Please Login to see data to update";
-            rtbCheckAncestors.TextChanged += RtbCheckAncestors_TextChanged;
-            // 
-            // btnCheckMyAncestors
-            // 
-            btnCheckMyAncestors.BackColor = Color.Red;
-            btnCheckMyAncestors.Location = new Point(18, 46);
-            btnCheckMyAncestors.Margin = new Padding(4);
-            btnCheckMyAncestors.Name = "btnCheckMyAncestors";
-            btnCheckMyAncestors.Size = new Size(288, 26);
-            btnCheckMyAncestors.TabIndex = 1;
-            btnCheckMyAncestors.Text = "Load My Ancestors Page to check for Errors";
-            btnCheckMyAncestors.UseVisualStyleBackColor = false;
-            btnCheckMyAncestors.Click += BtnCheckMyAncestors_Click;
-            // 
-            // lblCheckAncestors
-            // 
-            lblCheckAncestors.AutoSize = true;
-            lblCheckAncestors.Font = new Font("Microsoft Sans Serif", 9.75F);
-            lblCheckAncestors.Location = new Point(14, 14);
-            lblCheckAncestors.Margin = new Padding(4, 0, 4, 0);
-            lblCheckAncestors.Name = "lblCheckAncestors";
-            lblCheckAncestors.Size = new Size(315, 16);
-            lblCheckAncestors.TabIndex = 0;
-            lblCheckAncestors.Text = "Not Currently Logged in Use Updates Page to Login";
             // 
             // tabCensus
             // 
@@ -3589,7 +2956,6 @@ namespace FTAnalyzer
             tabSelector.Controls.Add(tabLocations);
             tabSelector.Controls.Add(tabFacts);
             tabSelector.Controls.Add(tabCensus);
-            tabSelector.Controls.Add(tabLostCousins);
             tabSelector.Controls.Add(tabResearchSuggestions);
             tabSelector.Controls.Add(tabTreetops);
             tabSelector.Controls.Add(tabWorldWars);
@@ -5017,7 +4383,6 @@ namespace FTAnalyzer
             statusStrip.ResumeLayout(false);
             statusStrip.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)tbDuplicateScore).EndInit();
-            ((System.ComponentModel.ISupportInitialize)dgCheckAncestors).EndInit();
             ((System.ComponentModel.ISupportInitialize)dgDataErrors).EndInit();
             ((System.ComponentModel.ISupportInitialize)dgCountries).EndInit();
             ((System.ComponentModel.ISupportInitialize)dgRegions).EndInit();
@@ -5035,22 +4400,6 @@ namespace FTAnalyzer
             groupBox7.ResumeLayout(false);
             groupBox3.ResumeLayout(false);
             groupBox3.PerformLayout();
-            tabLostCousins.ResumeLayout(false);
-            LCSubTabs.ResumeLayout(false);
-            LCReportsTab.ResumeLayout(false);
-            splitLostCousins.Panel1.ResumeLayout(false);
-            splitLostCousins.Panel1.PerformLayout();
-            splitLostCousins.Panel2.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)splitLostCousins).EndInit();
-            splitLostCousins.ResumeLayout(false);
-            Referrals.ResumeLayout(false);
-            Referrals.PerformLayout();
-            LCUpdatesTab.ResumeLayout(false);
-            LCUpdatesTab.PerformLayout();
-            groupBox8.ResumeLayout(false);
-            groupBox8.PerformLayout();
-            LCVerifyTab.ResumeLayout(false);
-            LCVerifyTab.PerformLayout();
             tabCensus.ResumeLayout(false);
             groupBox2.ResumeLayout(false);
             groupBox2.PerformLayout();
@@ -5185,7 +4534,6 @@ namespace FTAnalyzer
         private FTAnalyzer.Forms.Controls.CensusCountry treetopsCountry;
         private System.Windows.Forms.TabPage tabResearchSuggestions;
         private FTAnalyzer.Forms.Controls.RelationTypes relTypesResearchSuggest;
-        private System.Windows.Forms.TabPage tabLostCousins;
         private System.Windows.Forms.TabPage tabCensus;
         private System.Windows.Forms.TabPage tabLocations;
         private FTAnalyzer.Theme.HighlightTabControl tabCtrlLocations;
@@ -5325,25 +4673,7 @@ namespace FTAnalyzer
         private System.Windows.Forms.ToolStripMenuItem getGoogleAPIKeyToolStripMenuItem;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator14;
         private System.Windows.Forms.ToolStripMenuItem googleAPISetupGuideToolStripMenuItem;
-        private FTAnalyzer.Theme.HighlightTabControl LCSubTabs;
-        private System.Windows.Forms.TabPage LCReportsTab;
-        private System.Windows.Forms.Button btnLCnoCensus;
-        private System.Windows.Forms.Button btnLC1940USA;
-        private System.Windows.Forms.Button btnLC1880USA;
-        private System.Windows.Forms.TabPage LCUpdatesTab;
-        private System.Windows.Forms.Button btnUpdateLostCousinsWebsite;
-        private FTAnalyzer.Theme.ThemedGroupBox groupBox8;
-        private System.Windows.Forms.Button btnLCLogin;
-        private System.Windows.Forms.Label labLCUpdatesPassword;
-        private System.Windows.Forms.Label labLCUpdatesEmail;
-        private System.Windows.Forms.TextBox txtLCEmail;
-        private System.Windows.Forms.MaskedTextBox txtLCPassword;
-        private FTAnalyzer.Theme.ThemedCheckBox chkLCRootPersonConfirm;
-        private System.Windows.Forms.Label labLCUpdatesCensusRec;
-        private System.Windows.Forms.RichTextBox rtbLCUpdateData;
         private FTAnalyzer.Theme.ThemedCheckBox chkSurnamesIgnoreCase;
-        private System.Windows.Forms.Button btnLCPotentialUploads;
-        private System.Windows.Forms.Button btnViewInvalidRefs;
         private System.Windows.Forms.TabPage tabLooseInfo;
         private FTAnalyzer.Forms.Controls.VirtualDgvLooseInfo dgLooseInfo;
         private FTAnalyzer.Theme.ThemedGroupBox groupBox9;
@@ -5365,11 +4695,6 @@ namespace FTAnalyzer
         private System.Windows.Forms.Button btnRandomSurnameEntered;
         private System.Windows.Forms.Button btnRandomSurnameMissing;
         private FTAnalyzer.Theme.ThemedCheckBox chkAnyCensusYear;
-        private System.Windows.Forms.TabPage LCVerifyTab;
-        private System.Windows.Forms.DataGridView dgCheckAncestors;
-        private System.Windows.Forms.Button btnCheckMyAncestors;
-        private System.Windows.Forms.Label lblCheckAncestors;
-        private Utilities.ScrollingRichTextBox rtbCheckAncestors;
         private System.Windows.Forms.Button btnShowCensusMissing;
         private System.Windows.Forms.Button btnShowCensusEntered;
         private System.Windows.Forms.ToolStripMenuItem mnuBirthdayEffect;
@@ -5423,7 +4748,6 @@ namespace FTAnalyzer
         private System.Windows.Forms.Button btnShowMap;
         private System.Windows.Forms.ToolStripMenuItem MnuCustomFactsToExcel;
         private FTAnalyzer.Theme.ThemedCheckBoxList ckbDataErrors;
-        private global::FTAnalyzer.Utilities.ScrollingRichTextBox rtbLCoutput;
         private FTAnalyzer.Theme.ThemedGroupBox gbFilters;
         private Button btnRandomSurnameColour;
         private Label labResearchTabFamilyFilter;
@@ -5450,23 +4774,6 @@ namespace FTAnalyzer
         private FTAnalyzer.Theme.ThemedCheckBoxList ckbFactSelect;
         private Forms.Controls.RelationTypes relTypesFacts;
         private Label label1;
-        private SplitContainer splitLostCousins;
-        private FTAnalyzer.Theme.ThemedGroupBox Referrals;
-        private FTAnalyzer.Theme.ThemedCheckBox ckbReferralInCommon;
-        private Button btnReferrals;
-        private ComboBox cmbReferrals;
-        private Label labLCSelectInd;
-        private Button btnLCDuplicates;
-        private Button btnLCMissingCountry;
-        private Button btnLC1911EW;
-        private FTAnalyzer.Theme.ThemedCheckBox ckbShowLCEntered;
-        private Button btnLC1841EW;
-        private Button btnLC1911Ireland;
-        private Button btnLC1881EW;
-        private Button btnLC1881Canada;
-        private Button btnLC1881Scot;
-        private Forms.Controls.RelationTypes relTypesLC;
-        private RichTextBox rtbLostCousins;
         private ToolStripMenuItem mnuDuplicatesToExcel;
         private SplitContainer scOnThisDay;
         private Panel panel3;
@@ -5480,8 +4787,6 @@ namespace FTAnalyzer
         private Label labTodaySelectDate;
         private DateTimePicker dpToday;
         private Utilities.ScrollingRichTextBox rtbToday;
-        private LinkLabel linkLabel2;
-        private LinkLabel LabLostCousinsWeb;
         private FTAnalyzer.Theme.ThemedCheckBox ckbIgnoreAll;
     }
 }

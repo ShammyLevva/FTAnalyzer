@@ -1,0 +1,10 @@
+<Project>
+  <!-- The test and Store projects are in the private FTAnalyzer.TestAndDeploy repository. When that folder isn't
+       there, leave them out of command-line builds of FTAnalyzer.slnx rather than failing. This has to be a target:
+       MSBuild only adds the solution's projects to ProjectReference after this file has been evaluated. -->
+  <Target Name="SkipMissingPrivateProjects" BeforeTargets="ValidateSolutionConfiguration;ValidateProjects;_LoadRestoreGraphEntryPoints">
+    <ItemGroup>
+      <ProjectReference Remove="@(ProjectReference)" Condition="!Exists('%(FullPath)') And $([System.String]::Copy('%(FullPath)').Contains('FTAnalyzer.TestAndDeploy'))" />
+    </ItemGroup>
+  </Target>
+</Project>

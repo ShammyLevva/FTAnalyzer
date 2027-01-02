@@ -96,16 +96,6 @@ namespace FTAnalyzer.Utilities
             UIHelpers.ShowMessage(parent, $"Excel Export of {gridDatasource.Count} rows completed");
         }
 
-        public void DoExportToExcel(List<IExportReferrals> list)
-        {
-            if (list is null || list.Count == 0)
-                return;
-            parent.Cursor = Cursors.WaitCursor;
-            using (DataTable dt = ListtoDataTableConvertor.ToDataTable(list))
-                ExportToExcel.Export(dt);
-            parent.Cursor = Cursors.Default;
-        }
-
         public void SaveColumnLayout(string filename)
         {
             using DataTable dt = new("table");

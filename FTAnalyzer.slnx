@@ -21,6 +21,7 @@
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
   </Folder>
+  <Project Path="../FTAnalyzer.LostCousins/FTAnalyzer.LostCousins.shproj" />
   <Project Path="../FTAnalyzer.Shared/FTAnalyzer.Shared/FTAnalyzer.Shared.shproj" />
   <Project Path="FTAnalyzer.Windows/FTAnalyzer.Windows.csproj">
     <BuildType Solution="CD_ROM|Any CPU" Project="Debug" />

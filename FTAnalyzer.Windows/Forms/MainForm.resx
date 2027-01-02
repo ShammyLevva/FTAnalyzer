@@ -334,9 +334,6 @@
   <metadata name="ctxViewNotes.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>1357, 18</value>
   </metadata>
-  <data name="rtbLCoutput.Text" xml:space="preserve">
-    <value>To activate the Update Lost Cousins Site button you need to login AND tick the box to confirm the root person is set correctly. This is to make sure that the records you are updating are recorded correctly and not against the wrong person.</value>
-  </data>
   <metadata name="imageList.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>988, 18</value>
   </metadata>
