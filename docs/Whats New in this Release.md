@@ -1,3 +1,12 @@
+## Version 11.0.0.0-beta9 - 2nd January 2027
+**Updates**
+Added support for 19__ etc dates converting them to BET 1900 AND 1999  
+Added support for dates like BET ABT 1858 AND ABT 1871
+Dates with no usable year, such as BY 1966, MID 1917, JAN 45 and BEF NOV, are now reported as errors.
+
+**Bugfixes**
+Fixed some edge cases with date recogntion with different spellings of months
+
 ## Version 11.0.0.0-beta8 - 29th September 2026
 **Updates**
 Added new look and feel to the main form and all reports
